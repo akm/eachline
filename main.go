@@ -4,11 +4,13 @@ import (
 	"bufio"
 	"bytes"
 	"flag"
+	"fmt"
 	"os"
 	"os/exec"
 )
 
 var help = flag.Bool("help", false, "print help message")
+var addNewLine = flag.Bool("n", false, "add a new line")
 
 func main() {
 	flag.Parse()
@@ -17,12 +19,12 @@ func main() {
 		return
 	}
 
-	if len(os.Args) < 2 {
+	if len(flag.Args()) < 2 {
 		flag.Usage()
 		os.Exit(1)
 	}
 
-	if err := process(os.Args[1:]); err != nil {
+	if err := process(flag.Args()); err != nil {
 		panic(err)
 	}
 }
@@ -37,6 +39,9 @@ func process(args []string) error {
 		cmd.Env = os.Environ()
 		if err := cmd.Run(); err != nil {
 			return err
+		}
+		if addNewLine != nil && *addNewLine {
+			fmt.Fprintf(os.Stdout, "\n")
 		}
 	}
 	return nil
